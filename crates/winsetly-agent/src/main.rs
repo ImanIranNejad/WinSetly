@@ -122,7 +122,17 @@ fn main() -> Result<(), slint::PlatformError> {
             ok: true,
         },
     ])));
-    ui.set_step(0);
+    // WINSETLY_START_STEP lets support and screenshots open a given page.
+    let start_step = std::env::var("WINSETLY_START_STEP")
+        .ok()
+        .and_then(|value| value.parse::<i32>().ok())
+        .unwrap_or(0)
+        .clamp(0, 5);
+    ui.set_step(start_step);
+    if start_step == 5 {
+        ui.set_progress_percent(42);
+        ui.set_progress_label("Applying Windows image".into());
+    }
 
     ui.on_select_disk(|index| {
         // TODO(next milestone): re-read partitions/folders for this disk.

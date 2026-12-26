@@ -11,7 +11,7 @@ description = "WinSetly WinPE installer UI (Slint, software renderer)"
 # It is excluded from the workspace default members so server builds stay fast.
 
 [dependencies]
-slint = { version = "1", default-features = false, features = ["std", "compat-1-0", "renderer-software", "image-default-formats"] }
+slint = { version = "1", default-features = false, features = ["std", "compat-1-0", "backend-winit", "renderer-software", "image-default-formats"] }
 winsetly-core = { path = "../winsetly-core" }
 
 [build-dependencies]
