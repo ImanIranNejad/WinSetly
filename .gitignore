@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+Cargo.lock.orig
+/data
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.wim
+*.iso
+*.esd
