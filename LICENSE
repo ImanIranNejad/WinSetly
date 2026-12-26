@@ -1,0 +1,68 @@
+WinSetly Source-Available License v1.0
+
+Copyright (c) 2026 the WinSetly copyright holder.
+
+This is a source-available license. It is NOT an open-source license as
+defined by the Open Source Initiative, and the software is not offered
+under any OSI-approved license.
+
+1. Definitions
+
+   "Software" means WinSetly, including its source code, binaries,
+   documentation and assets, in original or modified form.
+   "You" means the person or organization exercising rights under this
+   license.
+
+2. Free use
+
+   You may use, copy and run the Software free of charge for personal
+   use and for internal use within your organization, including
+   deploying Windows on machines you own or administer.
+
+3. Modified versions
+
+   You may modify the Software and distribute modified versions, provided
+   that:
+   a) the WinSetly name and copyright/attribution notices are kept intact
+      and clearly visible in the software and its documentation;
+   b) modified versions are clearly marked as modified;
+   c) this license is included with every copy.
+
+4. No selling, no rebranding
+
+   You may not sell, rent, lease or otherwise charge for the Software
+   itself, in original or modified form. You may not rebrand the Software
+   as your own product, remove or replace the WinSetly name or branding,
+   or claim authorship of it. The WinSetly name and logo remain the
+   property of the copyright holder.
+
+5. Commercial use
+
+   If you earn money from the Software itself — for example by selling it,
+   bundling it into a paid product or service, or offering it as a paid
+   deployment service — you need a paid commercial license from the
+   copyright holder before doing so. Using WinSetly internally to set up
+   your own organization's computers (section 2) is not commercial use
+   under this section.
+
+6. Third-party software
+
+   WinSetly does not include Windows, Windows PE, the Windows ADK, or any
+   Microsoft product. You are responsible for your own Windows licenses
+   and for any activation method you configure. Driver packs, application
+   installers and images you add remain under their own licenses.
+
+7. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES
+   OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+   OTHER DEALINGS IN THE SOFTWARE. Deployment software erases disks;
+   test on spare hardware or virtual machines first and keep backups.
+
+8. Termination
+
+   Your rights under this license end automatically if you breach it.
