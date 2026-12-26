@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/winsetly-core",
+    "crates/winsetly-protocol",
+    "crates/winsetly-server",
+    "crates/winsetly-agent",
+]
+# The WinPE agent is built separately for Windows; keep the default build fast.
+default-members = [
+    "crates/winsetly-core",
+    "crates/winsetly-protocol",
+    "crates/winsetly-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license-file = "LICENSE"
+repository = "https://github.com/ImanIranNejad/WinSetly"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3

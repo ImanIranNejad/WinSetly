@@ -1,0 +1,17 @@
+[package]
+name = "winsetly-protocol"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
+description = "Shared client/server wire types for WinSetly"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+winsetly-core = { path = "../winsetly-core" }
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

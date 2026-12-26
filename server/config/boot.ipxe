@@ -1,0 +1,23 @@
+#!ipxe
+# WinSetly boot menu. Served over HTTP; wimboot loads the lean WinPE image
+# (WinPE + agent + critical NIC/storage drivers only). Windows images,
+# drivers and apps stay on the server and are fetched by the agent.
+set base http://winsetly.local
+menu WinSetly - Windows deployment over your network
+item winpe  Start WinSetly installer (WinPE)
+item shell  iPXE shell
+item reboot Reboot
+choose target && goto ${target}
+
+:winpe
+kernel ${base}/boot/wimboot
+initrd ${base}/boot/BCD BCD
+initrd ${base}/boot/boot.sdi boot.sdi
+initrd ${base}/boot/boot.wim boot.wim
+boot
+
+:shell
+shell
+
+:reboot
+reboot

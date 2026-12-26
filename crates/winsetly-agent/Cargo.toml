@@ -1,0 +1,29 @@
+[package]
+name = "winsetly-agent"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
+description = "WinSetly WinPE installer UI (Slint, software renderer)"
+
+# Built separately for Windows/WinPE, e.g.:
+#   cargo build -p winsetly-agent --release --target x86_64-pc-windows-msvc
+# It is excluded from the workspace default members so server builds stay fast.
+
+[dependencies]
+slint = { version = "1", default-features = false, features = ["std", "compat-1-0", "renderer-software", "image-default-formats"] }
+winsetly-core = { path = "../winsetly-core" }
+
+[build-dependencies]
+slint-build = "1"
+
+[lints.rust]
+# Slint's generated code contains unsafe; the hand-written code has none.
+unsafe_code = "allow"
+
+[lints.clippy]
+all = "warn"
+
+[target.'cfg(windows)'.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

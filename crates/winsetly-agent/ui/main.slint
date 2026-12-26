@@ -1,0 +1,478 @@
+// WinSetly installer UI. Graphite + amber, dark by default, EN/FA and
+// light/dark toggles in the header. Runs in WinPE with Slint's software
+// renderer: no GPU, no runtime, one static binary.
+
+import { Button } from "std-widgets.slint";
+
+export struct DiskInfo {
+    model: string,
+    detail: string,
+    size: string,
+    used: string,
+    selected: bool,
+}
+
+export struct FolderInfo {
+    name: string,
+    kind: string,
+}
+
+export struct OptionInfo {
+    title: string,
+    detail: string,
+    selected: bool,
+}
+
+export struct AppInfo {
+    name: string,
+    detail: string,
+    checked: bool,
+}
+
+export struct CheckInfo {
+    label: string,
+    detail: string,
+    ok: bool,
+}
+
+component StepItem inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <bool> active;
+    in property <bool> done;
+    in property <color> accent;
+    in property <color> text-color;
+    in property <color> muted-color;
+    in property <color> panel-color;
+    height: 58px;
+    border-radius: 10px;
+    background: active ? panel-color : transparent;
+    HorizontalLayout {
+        padding: 10px;
+        spacing: 10px;
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            border-radius: 13px;
+            border-width: 1px;
+            border-color: active || done ? accent : muted-color;
+            background: done ? accent : transparent;
+            Text {
+                text: done ? "✓" : "";
+                color: #221806;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        VerticalLayout {
+            Text { text: title; color: active ? accent : text-color; font-weight: 700; }
+            Text { text: subtitle; color: muted-color; font-size: 12px; }
+        }
+    }
+}
+
+component CheckToggle inherits Rectangle {
+    in property <bool> checked;
+    in property <color> accent;
+    in property <color> box-border;
+    callback toggled();
+    width: 26px; height: 26px; border-radius: 6px;
+    border-width: 1px; border-color: checked ? accent : box-border;
+    background: checked ? accent : transparent;
+    Text { text: checked ? "✓" : ""; color: #221806; font-weight: 800;
+           horizontal-alignment: center; vertical-alignment: center; }
+    TouchArea { clicked => { root.toggled(); } }
+}
+
+component TextField inherits Rectangle {
+    in-out property <string> text;
+    in property <color> panel-color;
+    in property <color> box-border;
+    in property <color> text-color;
+    height: 44px; border-radius: 8px; border-width: 1px;
+    border-color: box-border; background: panel-color;
+    TextInput {
+        x: 12px; width: parent.width - 24px; height: parent.height;
+        text <=> root.text; color: text-color; font-size: 15px;
+        vertical-alignment: center;
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "WinSetly";
+    preferred-width: 1280px;
+    preferred-height: 800px;
+
+    in-out property <bool> dark: true;
+    in-out property <bool> persian: false;
+    in-out property <int> step: 1; // 0 Windows, 1 Disk, 2 User, 3 Apps, 4 Review
+    in property <[DiskInfo]> disks;
+    in property <[FolderInfo]> folders;
+    in property <[OptionInfo]> windows-options;
+    in property <[AppInfo]> apps;
+    in property <[CheckInfo]> checks;
+    in-out property <string> username: "Admin";
+    in-out property <string> hostname: "";
+    in-out property <bool> dry-run: false;
+    in property <int> progress-percent: 0;
+    in property <string> progress-label: "";
+    callback toggle-theme();
+    callback toggle-language();
+    callback select-disk(int);
+    callback select-windows(int);
+    callback toggle-app(int);
+    callback back();
+    callback continue();
+
+    property <color> bg: dark ? #191a1e : #f4f2ec;
+    property <color> panel: dark ? #202226 : #ffffff;
+    property <color> panel-2: dark ? #26282e : #f7f5ef;
+    property <color> border-color: dark ? #33353d : #ddd8cc;
+    property <color> text-color: dark ? #f2f0ea : #23211c;
+    property <color> muted: dark ? #a7a49b : #6d695e;
+    property <color> accent: dark ? #e8a33d : #c47f1d;
+
+    background: bg;
+
+    VerticalLayout {
+        // Header: brand, language and theme toggles always visible.
+        Rectangle {
+            height: 64px;
+            background: panel;
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 12px;
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 10px;
+                    background: accent;
+                    Text {
+                        text: "W";
+                        color: #221806;
+                        font-size: 22px;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                VerticalLayout {
+                    Text { text: "WinSetly"; color: text-color; font-size: 20px; font-weight: 700; }
+                    Text {
+                        text: persian ? "نصب ویندوز از طریق شبکه" : "Windows deployment over your network";
+                        color: muted;
+                        font-size: 12px;
+                    }
+                }
+                Rectangle { }
+                Button {
+                    text: persian ? "EN" : "FA";
+                    clicked => { root.toggle-language(); }
+                }
+                Button {
+                    text: dark ? "☀" : "☾";
+                    clicked => { root.toggle-theme(); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            // Step rail.
+            Rectangle {
+                width: 220px;
+                background: panel;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 6px;
+                    StepItem {
+                        title: persian ? "ویندوز" : "Windows";
+                        subtitle: "Windows 11 Pro";
+                        active: step == 0;
+                        done: step > 0;
+                        accent: accent; text-color: text-color; muted-color: muted; panel-color: panel-2;
+                    }
+                    StepItem {
+                        title: persian ? "دیسک" : "Disk";
+                        subtitle: persian ? "دیسک و پارتیشن‌ها" : "Disk & partitions";
+                        active: step == 1;
+                        done: step > 1;
+                        accent: accent; text-color: text-color; muted-color: muted; panel-color: panel-2;
+                    }
+                    StepItem {
+                        title: persian ? "کاربر" : "User";
+                        subtitle: persian ? "حساب و منطقه" : "Account & locale";
+                        active: step == 2;
+                        done: step > 2;
+                        accent: accent; text-color: text-color; muted-color: muted; panel-color: panel-2;
+                    }
+                    StepItem {
+                        title: persian ? "برنامه‌ها" : "Apps";
+                        subtitle: persian ? "برنامه‌ها و درایورها" : "Apps & drivers";
+                        active: step == 3;
+                        done: step > 3;
+                        accent: accent; text-color: text-color; muted-color: muted; panel-color: panel-2;
+                    }
+                    StepItem {
+                        title: persian ? "بررسی" : "Review";
+                        subtitle: persian ? "تأیید و نصب" : "Confirm & install";
+                        active: step == 4;
+                        done: false;
+                        accent: accent; text-color: text-color; muted-color: muted; panel-color: panel-2;
+                    }
+                    Rectangle { }
+                    Text {
+                        text: "WinPE · Network ready";
+                        color: muted;
+                        font-size: 12px;
+                    }
+                }
+            }
+
+            // Windows screen.
+            if step == 0: VerticalLayout {
+                padding: 24px;
+                spacing: 16px;
+                Text {
+                    text: persian ? "انتخاب ویندوز" : "Choose Windows";
+                    color: text-color; font-size: 26px; font-weight: 700;
+                }
+                Text {
+                    text: persian ? "ایمیج و نسخه مورد نظر را انتخاب کنید." : "Select the image and edition to install.";
+                    color: muted;
+                }
+                for option[index] in windows-options: Rectangle {
+                    border-radius: 12px;
+                    border-width: option.selected ? 2px : 1px;
+                    border-color: option.selected ? accent : border-color;
+                    background: panel;
+                    height: 84px;
+                    TouchArea { clicked => { root.select-windows(index); } }
+                    VerticalLayout {
+                        padding: 16px; spacing: 4px;
+                        Text { text: option.title; color: text-color; font-size: 18px; font-weight: 700; }
+                        Text { text: option.detail; color: muted; font-size: 13px; }
+                    }
+                }
+                Rectangle { }
+                HorizontalLayout {
+                    spacing: 12px; Rectangle { }
+                    Button { text: persian ? "ادامه" : "Continue"; primary: true; clicked => { root.continue(); } }
+                }
+            }
+
+            // Disk & partitions screen.
+            if step == 1: VerticalLayout {
+                padding: 24px;
+                spacing: 16px;
+                Text {
+                    text: persian ? "دیسک و پارتیشن‌ها" : "Disk & partitions";
+                    color: text-color;
+                    font-size: 26px;
+                    font-weight: 700;
+                }
+                Text {
+                    text: persian
+                        ? "دیسک مقصد را انتخاب کنید و چیدمان پارتیشن‌ها را بررسی کنید."
+                        : "Select a destination disk and review its partition layout.";
+                    color: muted;
+                }
+
+                HorizontalLayout {
+                    spacing: 14px;
+                    for disk[index] in disks: Rectangle {
+                        border-radius: 12px;
+                        border-width: disk.selected ? 2px : 1px;
+                        border-color: disk.selected ? accent : border-color;
+                        background: panel;
+                        height: 130px;
+                        TouchArea { clicked => { root.select-disk(index); } }
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 6px;
+                            Text { text: disk.model; color: text-color; font-weight: 700; }
+                            Text { text: disk.detail; color: muted; font-size: 13px; }
+                            Rectangle { }
+                            Text { text: disk.size; color: text-color; horizontal-alignment: right; }
+                            Text { text: disk.used; color: muted; font-size: 12px; horizontal-alignment: right; }
+                        }
+                    }
+                }
+
+                Text {
+                    text: persian ? "چیدمان پارتیشن‌ها" : "Partition layout";
+                    color: text-color;
+                    font-weight: 700;
+                }
+                // Partition bar: EFI / Windows / Recovery proportions.
+                HorizontalLayout {
+                    spacing: 6px;
+                    height: 64px;
+                    Rectangle {
+                        width: 110px;
+                        border-radius: 8px;
+                        background: panel-2;
+                        VerticalLayout {
+                            padding: 10px;
+                            Text { text: "EFI"; color: text-color; font-weight: 700; }
+                            Text { text: "300 MB"; color: muted; font-size: 12px; }
+                        }
+                    }
+                    Rectangle {
+                        border-radius: 8px;
+                        background: accent;
+                        VerticalLayout {
+                            padding: 10px;
+                            Text { text: "Windows"; color: #221806; font-weight: 700; }
+                            Text { text: "237 GB · NTFS"; color: #221806; font-size: 12px; }
+                        }
+                    }
+                    Rectangle {
+                        width: 130px;
+                        border-radius: 8px;
+                        background: panel-2;
+                        VerticalLayout {
+                            padding: 10px;
+                            Text { text: "Recovery"; color: text-color; font-weight: 700; }
+                            Text { text: "1 GB"; color: muted; font-size: 12px; }
+                        }
+                    }
+                }
+
+                Text {
+                    text: persian ? "محتوای پارتیشن انتخاب‌شده" : "Contents of selected partition";
+                    color: text-color;
+                    font-weight: 700;
+                }
+                Rectangle {
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: border-color;
+                    background: panel;
+                    VerticalLayout {
+                        padding: 8px;
+                        for folder in folders: HorizontalLayout {
+                            padding: 8px;
+                            spacing: 10px;
+                            Text { text: "▸"; color: accent; }
+                            Text { text: folder.name; color: text-color; }
+                            Rectangle { }
+                            Text { text: folder.kind; color: muted; font-size: 13px; }
+                        }
+                    }
+                }
+
+                Text {
+                    text: persian
+                        ? "⚠ داده‌های پارتیشن مقصد بازنویسی می‌شود. بقیه پارتیشن‌ها دست‌نخورده می‌مانند."
+                        : "⚠ Existing data on the target partition will be overwritten. Other partitions stay untouched.";
+                    color: accent;
+                    font-size: 13px;
+                }
+
+                Rectangle { }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Rectangle { }
+                    Button {
+                        text: persian ? "قبلی" : "Back";
+                        clicked => { root.back(); }
+                    }
+                    Button {
+                        text: persian ? "ادامه" : "Continue";
+                        primary: true;
+                        clicked => { root.continue(); }
+                    }
+                }
+            }
+
+            // User screen.
+            if step == 2: VerticalLayout {
+                padding: 24px; spacing: 16px;
+                Text { text: persian ? "کاربر و شبکه" : "User & network"; color: text-color; font-size: 26px; font-weight: 700; }
+                Text { text: persian ? "نام کاربری مدیر و نام کامپیوتر. رمز اختیاری است و ذخیره نمی‌شود." : "Administrator username and computer name. Password is optional and never stored."; color: muted; }
+                Text { text: persian ? "نام کاربری" : "Username"; color: text-color; font-weight: 700; }
+                TextField { text <=> root.username; panel-color: panel; box-border: border-color; text-color: text-color; }
+                Text { text: persian ? "نام کامپیوتر (خالی = از روی سریال)" : "Computer name (empty = from serial)"; color: text-color; font-weight: 700; }
+                TextField { text <=> root.hostname; panel-color: panel; box-border: border-color; text-color: text-color; }
+                Text { text: persian ? "منطقه زمانی: تهران · صفحه‌کلید: انگلیسی و فارسی · شبکه: DHCP" : "Time zone: Tehran · Keyboards: US + Persian · Network: DHCP"; color: muted; }
+                Rectangle { }
+                HorizontalLayout {
+                    spacing: 12px; Rectangle { }
+                    Button { text: persian ? "قبلی" : "Back"; clicked => { root.back(); } }
+                    Button { text: persian ? "ادامه" : "Continue"; primary: true; clicked => { root.continue(); } }
+                }
+            }
+
+            // Apps screen.
+            if step == 3: VerticalLayout {
+                padding: 24px; spacing: 12px;
+                Text { text: persian ? "برنامه‌ها و درایورها" : "Apps & drivers"; color: text-color; font-size: 26px; font-weight: 700; }
+                Text { text: persian ? "برنامه‌های بعد از نصب را انتخاب کنید. خطای هر برنامه در گزارش نهایی می‌آید." : "Pick post-install apps. Any failure is listed in the final report."; color: muted; }
+                VerticalLayout {
+                        spacing: 8px;
+                        for app[index] in apps: Rectangle {
+                            border-radius: 10px; border-width: 1px; border-color: border-color; background: panel; height: 56px;
+                            HorizontalLayout {
+                                padding: 12px; spacing: 12px;
+                                CheckToggle { checked: app.checked; accent: accent; box-border: border-color; toggled => { root.toggle-app(index); } }
+                                VerticalLayout {
+                                    Text { text: app.name; color: text-color; font-weight: 700; }
+                                    Text { text: app.detail; color: muted; font-size: 12px; }
+                                }
+                            }
+                        }
+                }
+                Rectangle { }
+                HorizontalLayout {
+                    spacing: 12px; Rectangle { }
+                    Button { text: persian ? "قبلی" : "Back"; clicked => { root.back(); } }
+                    Button { text: persian ? "ادامه" : "Continue"; primary: true; clicked => { root.continue(); } }
+                }
+            }
+
+            // Review screen.
+            if step == 4: VerticalLayout {
+                padding: 24px; spacing: 14px;
+                Text { text: persian ? "بررسی و شروع" : "Review & start"; color: text-color; font-size: 26px; font-weight: 700; }
+                for check in checks: HorizontalLayout {
+                    spacing: 10px;
+                    Text { text: check.ok ? "✓" : "✗"; color: check.ok ? #3fae72 : #d9534f; font-weight: 700; }
+                    Text { text: check.label; color: text-color; }
+                    Rectangle { }
+                    Text { text: check.detail; color: muted; font-size: 13px; }
+                }
+                HorizontalLayout {
+                    spacing: 10px;
+                    CheckToggle { checked: root.dry-run; accent: accent; box-border: border-color; toggled => { root.dry-run = !root.dry-run; } }
+                    VerticalLayout {
+                        Text { text: "Dry Run"; color: text-color; font-weight: 700; }
+                        Text { text: persian ? "مراحل را بدون نوشتن روی دیسک شبیه‌سازی کن." : "Simulate every step without writing to disk."; color: muted; font-size: 12px; }
+                    }
+                }
+                Text { text: persian ? "⚠ داده‌های پارتیشن مقصد پاک می‌شود." : "⚠ Data on the target partition will be erased."; color: accent; }
+                Rectangle { }
+                HorizontalLayout {
+                    spacing: 12px; Rectangle { }
+                    Button { text: persian ? "قبلی" : "Back"; clicked => { root.back(); } }
+                    Button { text: persian ? "شروع نصب" : "Start deployment"; primary: true; clicked => { root.continue(); } }
+                }
+            }
+
+            // Progress screen.
+            if step == 5: VerticalLayout {
+                padding: 24px; spacing: 16px;
+                Text { text: persian ? "در حال نصب" : "Installing"; color: text-color; font-size: 26px; font-weight: 700; }
+                Text { text: progress-label; color: muted; }
+                Rectangle {
+                    height: 14px; border-radius: 7px; background: panel-2;
+                    Rectangle {
+                        width: parent.width * progress-percent / 100;
+                        height: 14px; border-radius: 7px; background: accent;
+                    }
+                }
+                Text { text: progress-percent + "%"; color: text-color; font-weight: 700; }
+                Rectangle { }
+            }
+        }
+    }
+}

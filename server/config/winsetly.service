@@ -1,0 +1,24 @@
+[Unit]
+Description=WinSetly deployment server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=winsetly
+Group=winsetly
+EnvironmentFile=-/etc/winsetly/winsetly.env
+Environment=WINSETLY_BIND=0.0.0.0:8080
+Environment=WINSETLY_DATA_DIR=/var/lib/winsetly
+ExecStart=/opt/winsetly/winsetly-server
+Restart=on-failure
+RestartSec=3
+# Hardening: the server only needs its data directory and the network.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/winsetly
+
+[Install]
+WantedBy=multi-user.target

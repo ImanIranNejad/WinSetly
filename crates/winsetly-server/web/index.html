@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinSetly</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">W</div>
+    <div>
+      <div class="brand-name">WinSetly</div>
+      <div class="brand-tag" data-i18n="tagline">Windows deployment over your network</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lang-en" class="seg-btn active" type="button">EN</button>
+      <button id="lang-fa" class="seg-btn" type="button">FA</button>
+    </div>
+    <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">
+      <span id="theme-icon">☾</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Main">
+    <button class="nav-item active" data-view="live" type="button"><span data-i18n="nav_live">Live installations</span></button>
+    <button class="nav-item" data-view="images" type="button"><span data-i18n="nav_images">Images</span></button>
+    <button class="nav-item" data-view="drivers" type="button"><span data-i18n="nav_drivers">Drivers</span></button>
+    <button class="nav-item" data-view="profiles" type="button"><span data-i18n="nav_profiles">Profiles</span></button>
+    <button class="nav-item" data-view="logs" type="button"><span data-i18n="nav_logs">Logs</span></button>
+    <button class="nav-item" data-view="settings" type="button"><span data-i18n="nav_settings">Settings</span></button>
+    <div class="server-state">
+      <span class="dot" id="server-dot"></span>
+      <span data-i18n="server_online">Server online</span>
+    </div>
+  </nav>
+
+  <main class="content">
+    <section id="view-live" class="view active">
+      <h1 data-i18n="live_title">Live installations</h1>
+      <p class="muted" data-i18n="live_sub">Machines installing Windows right now, updated automatically.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-label" data-i18n="stat_active">Active</div><div class="stat-value" id="stat-active">0</div></div>
+        <div class="stat"><div class="stat-label" data-i18n="stat_completed">Completed</div><div class="stat-value" id="stat-completed">0</div></div>
+        <div class="stat"><div class="stat-label" data-i18n="stat_failed">Failed</div><div class="stat-value" id="stat-failed">0</div></div>
+      </div>
+      <div id="machines" class="machine-list"></div>
+      <p id="machines-empty" class="empty" data-i18n="live_empty">No machines yet. Boot a computer from the network and it will appear here.</p>
+    </section>
+
+    <section id="view-images" class="view">
+      <h1 data-i18n="nav_images">Images</h1>
+      <p class="muted" data-i18n="images_sub">Windows images served to installing machines.</p>
+      <div class="panel">
+        <div id="images-list"></div>
+        <p class="muted" data-i18n="images_body">Place Windows 7, 10 and 11 images (install.wim / install.esd) in the server images folder. Image management from this page arrives with the next milestone; the folder layout is documented in Getting Started.</p>
+      </div>
+    </section>
+
+    <section id="view-drivers" class="view">
+      <h1 data-i18n="nav_drivers">Drivers</h1>
+      <p class="muted" data-i18n="drivers_sub">Critical WinPE boot drivers and post-install driver packs.</p>
+      <div class="panel">
+        <div id="drivers-list"></div>
+        <p class="muted" data-i18n="drivers_body">Network and storage drivers needed for WinPE to see the disk and the network live in the boot drivers folder. Driver pack management from this page arrives with the next milestone.</p>
+      </div>
+    </section>
+
+    <section id="view-profiles" class="view">
+      <h1 data-i18n="nav_profiles">Profiles</h1>
+      <p class="muted" data-i18n="profiles_sub">Reusable install setups. Passwords are never stored in a profile.</p>
+      <div id="profiles" class="machine-list"></div>
+      <p id="profiles-empty" class="empty" data-i18n="profiles_empty">No profiles yet. Create the first one below.</p>
+      <form id="profile-form" class="panel form">
+        <h2 data-i18n="profile_new">New profile</h2>
+        <label><span data-i18n="profile_name">Name</span>
+          <input id="profile-name" required maxlength="60" placeholder="Office standard">
+        </label>
+        <label><span data-i18n="profile_windows">Windows</span>
+          <select id="profile-windows">
+            <option value="windows11">Windows 11 Pro</option>
+            <option value="windows10">Windows 10 Pro</option>
+            <option value="windows7">Windows 7 Ultimate</option>
+          </select>
+        </label>
+        <button class="primary" type="submit" data-i18n="profile_create">Create profile</button>
+        <p id="profile-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="view-logs" class="view">
+      <h1 data-i18n="nav_logs">Logs</h1>
+      <p class="muted" data-i18n="logs_sub">Categorized deployment and server activity.</p>
+      <div class="filters" role="group" aria-label="Log level filter">
+        <button class="chip active" data-level="all" type="button" data-i18n="log_all">All</button>
+        <button class="chip" data-level="info" type="button">Info</button>
+        <button class="chip" data-level="warning" type="button">Warning</button>
+        <button class="chip" data-level="error" type="button">Error</button>
+      </div>
+      <div id="logs" class="log-list"></div>
+      <p id="logs-empty" class="empty" data-i18n="logs_empty">Nothing logged yet.</p>
+    </section>
+
+    <section id="view-settings" class="view">
+      <h1 data-i18n="nav_settings">Settings</h1>
+      <p class="muted" data-i18n="settings_sub">Server configuration.</p>
+      <div class="panel">
+        <p data-i18n="settings_body">Bind address, data directory and the admin account are configured with environment variables (WINSETLY_BIND, WINSETLY_DATA_DIR, WINSETLY_ADMIN_USER, WINSETLY_ADMIN_PASSWORD). See Getting Started. Update checks will live here.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
