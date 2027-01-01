@@ -8,6 +8,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Appearance & themes: four themes (Graphite Amber, Midnight Blue,
+  Forest, Copper Plum), each in dark and light mode, shared as design
+  tokens from `winsetly-core::theme` between the installer UI and the
+  server Web UI. Instant apply, persisted locally, contrast-tested.
+  Default remains Graphite Amber in dark mode. The Web UI also offers
+  a System mode; the WinPE installer offers dark/light only, since
+  WinPE has no reliable OS preference.
+
 - Project foundation: Rust workspace with `winsetly-core` (profiles,
   partition plans, hostname generation, unattend.xml generation,
   deployment state machine, app catalog), `winsetly-protocol` (shared

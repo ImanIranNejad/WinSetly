@@ -109,6 +109,14 @@
     <section id="view-settings" class="view">
       <h1 data-i18n="nav_settings">Settings</h1>
       <p class="muted" data-i18n="settings_sub">Server configuration.</p>
+      <h2 data-i18n="appearance_title">Appearance &amp; themes</h2>
+      <p class="muted" data-i18n="appearance_sub">Pick a theme and light/dark mode. It applies instantly and is saved on this device.</p>
+      <div class="theme-grid" id="theme-grid"></div>
+      <div class="mode-row">
+        <button class="chip" id="mode-dark" type="button" data-i18n="mode_dark">Dark</button>
+        <button class="chip" id="mode-light" type="button" data-i18n="mode_light">Light</button>
+        <button class="chip" id="mode-system" type="button" data-i18n="mode_system">System</button>
+      </div>
       <div class="panel">
         <p data-i18n="settings_body">Bind address, data directory and the admin account are configured with environment variables (WINSETLY_BIND, WINSETLY_DATA_DIR, WINSETLY_ADMIN_USER, WINSETLY_ADMIN_PASSWORD). See Getting Started. Update checks will live here.</p>
       </div>

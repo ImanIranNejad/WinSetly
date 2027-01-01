@@ -1,5 +1,6 @@
 /* WinSetly Web UI: graphite + amber, dark by default. */
-:root {
+/* Design tokens: mirror winsetly-core::theme (4 themes x dark/light). */
+html[data-theme-id="graphite-amber"][data-theme="dark"] {
   --bg: #191a1e;
   --panel: #202226;
   --panel-2: #26282e;
@@ -10,19 +11,119 @@
   --accent-text: #221806;
   --ok: #4caf7d;
   --warn: #e8a33d;
-  --err: #e05d4f;
-  --radius: 12px;
+  --err: #e06c60;
 }
-html[data-theme="light"] {
+html[data-theme-id="graphite-amber"][data-theme="light"] {
   --bg: #f4f2ec;
   --panel: #ffffff;
   --panel-2: #f7f5ef;
   --border: #ddd8cc;
   --text: #23211c;
   --muted: #6d695e;
-  --accent: #c47f1d;
+  --accent: #9a6206;
   --accent-text: #ffffff;
+  --ok: #1e7a4c;
+  --warn: #9a6206;
+  --err: #b3261e;
 }
+html[data-theme-id="midnight-blue"][data-theme="dark"] {
+  --bg: #0d1420;
+  --panel: #131e30;
+  --panel-2: #1a2942;
+  --border: #26395a;
+  --text: #e8eef7;
+  --muted: #9db0c9;
+  --accent: #4f9cf9;
+  --accent-text: #06182e;
+  --ok: #4caf7d;
+  --warn: #e8a33d;
+  --err: #e06c60;
+}
+html[data-theme-id="midnight-blue"][data-theme="light"] {
+  --bg: #eef3fa;
+  --panel: #ffffff;
+  --panel-2: #e3ecf7;
+  --border: #c3d3e8;
+  --text: #16263d;
+  --muted: #4d637f;
+  --accent: #1663c7;
+  --accent-text: #ffffff;
+  --ok: #1e7a4c;
+  --warn: #9a6206;
+  --err: #b3261e;
+}
+html[data-theme-id="forest"][data-theme="dark"] {
+  --bg: #101713;
+  --panel: #17211b;
+  --panel-2: #1f2d24;
+  --border: #2d4236;
+  --text: #e9f2ec;
+  --muted: #a3b8ab;
+  --accent: #4cc38a;
+  --accent-text: #0a2417;
+  --ok: #4cc38a;
+  --warn: #e8a33d;
+  --err: #e06c60;
+}
+html[data-theme-id="forest"][data-theme="light"] {
+  --bg: #f0f5f1;
+  --panel: #ffffff;
+  --panel-2: #e4efe7;
+  --border: #c9dccd;
+  --text: #1c2b21;
+  --muted: #52665a;
+  --accent: #177245;
+  --accent-text: #ffffff;
+  --ok: #177245;
+  --warn: #9a6206;
+  --err: #b3261e;
+}
+html[data-theme-id="copper-plum"][data-theme="dark"] {
+  --bg: #1c1418;
+  --panel: #261b21;
+  --panel-2: #31232b;
+  --border: #46333f;
+  --text: #f5ecef;
+  --muted: #bfa7b2;
+  --accent: #d97b4f;
+  --accent-text: #2a1408;
+  --ok: #4caf7d;
+  --warn: #e8a33d;
+  --err: #e06c60;
+}
+html[data-theme-id="copper-plum"][data-theme="light"] {
+  --bg: #faf3f0;
+  --panel: #ffffff;
+  --panel-2: #f6e8e2;
+  --border: #e6d2c9;
+  --text: #2e1d18;
+  --muted: #73584e;
+  --accent: #a34d1f;
+  --accent-text: #ffffff;
+  --ok: #1e7a4c;
+  --warn: #9a6206;
+  --err: #b3261e;
+}
+  --radius: 12px;
+}
+.theme-grid { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.theme-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; cursor: pointer; text-align: start; color: var(--text); font: inherit; width: 100%;
+}
+.theme-card:hover { border-color: var(--accent); }
+.theme-card.selected { border: 2px solid var(--accent); }
+.theme-card:focus-visible, .chip:focus-visible, .seg-btn:focus-visible, .icon-btn:focus-visible, .nav-item:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.theme-preview { border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.theme-preview .bar { height: 16px; border-radius: 5px; margin-bottom: 6px; }
+.theme-preview .row { display: flex; gap: 6px; }
+.theme-preview .swatch { width: 42px; height: 16px; border-radius: 5px; }
+.theme-preview .grow { flex: 1; height: 16px; border-radius: 5px; }
+.theme-name { font-weight: 700; }
+.theme-selected { color: var(--accent); font-size: 12px; min-height: 16px; }
+.mode-row { display: flex; gap: 10px; margin-bottom: 20px; }
 * { box-sizing: border-box; }
 body {
   margin: 0;

@@ -29,6 +29,31 @@ export struct AppInfo {
     checked: bool,
 }
 
+export struct ThemeInfo {
+    name: string,
+    bg: color,
+    panel: color,
+    accent: color,
+    text-color: color,
+    selected: bool,
+}
+
+// Design tokens, set from Rust (winsetly-core::theme). One palette for
+// the chosen theme + light/dark mode; every screen reads from here.
+export global Theme {
+    in-out property <color> bg: #191a1e;
+    in-out property <color> panel: #202226;
+    in-out property <color> panel-2: #26282e;
+    in-out property <color> border-color: #33353d;
+    in-out property <color> text-color: #f2f0ea;
+    in-out property <color> muted: #a7a49b;
+    in-out property <color> accent: #e8a33d;
+    in-out property <color> on-accent: #221806;
+    in-out property <color> success: #4caf7d;
+    in-out property <color> warning: #e8a33d;
+    in-out property <color> error: #e06c60;
+}
+
 export struct CheckInfo {
     label: string,
     detail: string,
@@ -59,7 +84,7 @@ component StepItem inherits Rectangle {
             background: done ? accent : transparent;
             Text {
                 text: done ? "✓" : "";
-                color: #221806;
+                color: Theme.on-accent;
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
@@ -79,7 +104,7 @@ component CheckToggle inherits Rectangle {
     width: 26px; height: 26px; border-radius: 6px;
     border-width: 1px; border-color: checked ? accent : box-border;
     background: checked ? accent : transparent;
-    Text { text: checked ? "✓" : ""; color: #221806; font-weight: 800;
+    Text { text: checked ? "✓" : ""; color: Theme.on-accent; font-weight: 800;
            horizontal-alignment: center; vertical-alignment: center; }
     TouchArea { clicked => { root.toggled(); } }
 }
@@ -111,12 +136,16 @@ export component MainWindow inherits Window {
     in property <[OptionInfo]> windows-options;
     in property <[AppInfo]> apps;
     in property <[CheckInfo]> checks;
+    in property <[ThemeInfo]> themes;
     in-out property <string> username: "Admin";
     in-out property <string> hostname: "";
     in-out property <bool> dry-run: false;
     in property <int> progress-percent: 0;
     in property <string> progress-label: "";
     callback toggle-theme();
+    callback select-theme(int);
+    callback open-appearance();
+    callback close-appearance();
     callback toggle-language();
     callback select-disk(int);
     callback select-windows(int);
@@ -124,13 +153,13 @@ export component MainWindow inherits Window {
     callback back();
     callback continue();
 
-    property <color> bg: dark ? #191a1e : #f4f2ec;
-    property <color> panel: dark ? #202226 : #ffffff;
-    property <color> panel-2: dark ? #26282e : #f7f5ef;
-    property <color> border-color: dark ? #33353d : #ddd8cc;
-    property <color> text-color: dark ? #f2f0ea : #23211c;
-    property <color> muted: dark ? #a7a49b : #6d695e;
-    property <color> accent: dark ? #e8a33d : #c47f1d;
+    property <color> bg: Theme.bg;
+    property <color> panel: Theme.panel;
+    property <color> panel-2: Theme.panel-2;
+    property <color> border-color: Theme.border-color;
+    property <color> text-color: Theme.text-color;
+    property <color> muted: Theme.muted;
+    property <color> accent: Theme.accent;
 
     background: bg;
 
@@ -149,7 +178,7 @@ export component MainWindow inherits Window {
                     background: accent;
                     Text {
                         text: "W";
-                        color: #221806;
+                        color: Theme.on-accent;
                         font-size: 22px;
                         font-weight: 800;
                         horizontal-alignment: center;
@@ -165,6 +194,10 @@ export component MainWindow inherits Window {
                     }
                 }
                 Rectangle { }
+                Button {
+                    text: persian ? "ظاهر" : "Appearance";
+                    clicked => { root.open-appearance(); }
+                }
                 Button {
                     text: persian ? "EN" : "FA";
                     clicked => { root.toggle-language(); }
@@ -322,8 +355,8 @@ export component MainWindow inherits Window {
                         background: accent;
                         VerticalLayout {
                             padding: 10px;
-                            Text { text: "Windows"; color: #221806; font-weight: 700; }
-                            Text { text: "237 GB · NTFS"; color: #221806; font-size: 12px; }
+                            Text { text: "Windows"; color: Theme.on-accent; font-weight: 700; }
+                            Text { text: "237 GB · NTFS"; color: Theme.on-accent; font-size: 12px; }
                         }
                     }
                     Rectangle {
@@ -365,7 +398,7 @@ export component MainWindow inherits Window {
                     text: persian
                         ? "⚠ داده‌های پارتیشن مقصد بازنویسی می‌شود. بقیه پارتیشن‌ها دست‌نخورده می‌مانند."
                         : "⚠ Existing data on the target partition will be overwritten. Other partitions stay untouched.";
-                    color: accent;
+                    color: Theme.warning;
                     font-size: 13px;
                 }
 
@@ -436,7 +469,7 @@ export component MainWindow inherits Window {
                 Text { text: persian ? "بررسی و شروع" : "Review & start"; color: text-color; font-size: 26px; font-weight: 700; }
                 for check in checks: HorizontalLayout {
                     spacing: 10px;
-                    Text { text: check.ok ? "✓" : "✗"; color: check.ok ? #3fae72 : #d9534f; font-weight: 700; }
+                    Text { text: check.ok ? "✓" : "✗"; color: check.ok ? Theme.success : Theme.error; font-weight: 700; }
                     Text { text: check.label; color: text-color; }
                     Rectangle { }
                     Text { text: check.detail; color: muted; font-size: 13px; }
@@ -449,7 +482,7 @@ export component MainWindow inherits Window {
                         Text { text: persian ? "مراحل را بدون نوشتن روی دیسک شبیه‌سازی کن." : "Simulate every step without writing to disk."; color: muted; font-size: 12px; }
                     }
                 }
-                Text { text: persian ? "⚠ داده‌های پارتیشن مقصد پاک می‌شود." : "⚠ Data on the target partition will be erased."; color: accent; }
+                Text { text: persian ? "⚠ داده‌های پارتیشن مقصد پاک می‌شود." : "⚠ Data on the target partition will be erased."; color: Theme.warning; }
                 Rectangle { }
                 HorizontalLayout {
                     spacing: 12px; Rectangle { }
@@ -472,6 +505,53 @@ export component MainWindow inherits Window {
                 }
                 Text { text: progress-percent + "%"; color: text-color; font-weight: 700; }
                 Rectangle { }
+            }
+
+            // Appearance screen: theme + light/dark, applied instantly.
+            if step == 6: VerticalLayout {
+                padding: 24px; spacing: 16px;
+                Text { text: persian ? "ظاهر و تم‌ها" : "Appearance & themes"; color: text-color; font-size: 26px; font-weight: 700; }
+                Text { text: persian ? "تم و حالت روشن/تیره را انتخاب کنید؛ همان لحظه اعمال و ذخیره می‌شود." : "Pick a theme and light/dark mode. It applies instantly and is saved."; color: muted; }
+                HorizontalLayout {
+                    spacing: 14px;
+                    for theme[index] in themes: Rectangle {
+                        border-radius: 12px;
+                        border-width: theme.selected ? 2px : 1px;
+                        border-color: theme.selected ? accent : border-color;
+                        background: panel;
+                        height: 170px;
+                        TouchArea { clicked => { root.select-theme(index); } }
+                        VerticalLayout {
+                            padding: 14px; spacing: 10px;
+                            // Live preview swatch in the theme's own colors.
+                            Rectangle {
+                                height: 84px; border-radius: 8px; background: theme.bg;
+                                VerticalLayout {
+                                    padding: 10px; spacing: 6px;
+                                    Rectangle { height: 18px; border-radius: 5px; background: theme.panel; }
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        Rectangle { width: 44px; height: 18px; border-radius: 5px; background: theme.accent; }
+                                        Rectangle { height: 18px; border-radius: 5px; background: theme.panel; }
+                                    }
+                                }
+                            }
+                            Text { text: theme.name; color: text-color; font-weight: 700; }
+                            Text { text: theme.selected ? (persian ? "✓ انتخاب شده" : "✓ Selected") : ""; color: accent; font-size: 12px; }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Button { text: persian ? "تیره" : "Dark"; primary: root.dark; clicked => { if (!root.dark) { root.toggle-theme(); } } }
+                    Button { text: persian ? "روشن" : "Light"; primary: !root.dark; clicked => { if (root.dark) { root.toggle-theme(); } } }
+                    Rectangle { }
+                }
+                Rectangle { }
+                HorizontalLayout {
+                    spacing: 12px; Rectangle { }
+                    Button { text: persian ? "بازگشت" : "Back"; clicked => { root.close-appearance(); } }
+                }
             }
         }
     }

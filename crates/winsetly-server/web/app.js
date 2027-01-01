@@ -24,6 +24,9 @@ const STRINGS = {
     logs_sub: "Categorized deployment and server activity.", log_all: "All",
     logs_empty: "Nothing logged yet.",
     settings_sub: "Server configuration.",
+    appearance_title: "Appearance & themes",
+    appearance_sub: "Pick a theme and light/dark mode. It applies instantly and is saved on this device.",
+    mode_dark: "Dark", mode_light: "Light", mode_system: "System", theme_selected: "✓ Selected",
     settings_body: "Bind address, data directory and the admin account are configured with environment variables (WINSETLY_BIND, WINSETLY_DATA_DIR, WINSETLY_ADMIN_USER, WINSETLY_ADMIN_PASSWORD). See Getting Started. Update checks will live here.",
     apps: "apps",
   },
@@ -47,13 +50,31 @@ const STRINGS = {
     logs_sub: "فعالیت‌های نصب و سرور، دسته‌بندی‌شده.", log_all: "همه",
     logs_empty: "هنوز چیزی ثبت نشده است.",
     settings_sub: "پیکربندی سرور.",
+    appearance_title: "ظاهر و تم‌ها",
+    appearance_sub: "تم و حالت روشن/تیره را انتخاب کنید؛ همان لحظه اعمال و روی همین دستگاه ذخیره می‌شود.",
+    mode_dark: "تیره", mode_light: "روشن", mode_system: "سیستم", theme_selected: "✓ انتخاب شده",
     settings_body: "آدرس گوش‌دادن، پوشه داده و حساب مدیر با متغیرهای محیطی تنظیم می‌شوند (WINSETLY_BIND، WINSETLY_DATA_DIR، WINSETLY_ADMIN_USER، WINSETLY_ADMIN_PASSWORD). راهنمای شروع را ببینید. بررسی به‌روزرسانی اینجا خواهد بود.",
     apps: "برنامه",
   },
 };
 
 let lang = localStorage.getItem("winsetly-lang") || "en";
+// Mode: "dark" (default), "light", or "system" (follows the OS here;
+// the WinPE installer has no reliable OS preference, so it offers
+// dark/light only and defaults to dark).
 let theme = localStorage.getItem("winsetly-theme") || "dark";
+let themeId = localStorage.getItem("winsetly-theme-id") || "graphite-amber";
+// Preview colors mirror winsetly-core::theme.
+const THEMES = [
+  { id: "graphite-amber", en: "Graphite Amber", fa: "گرافیت و کهربایی",
+    dark: ["#191a1e", "#26282e", "#e8a33d"], light: ["#f4f2ec", "#f7f5ef", "#9a6206"] },
+  { id: "midnight-blue", en: "Midnight Blue", fa: "آبی نیمه‌شب",
+    dark: ["#0d1420", "#1a2942", "#4f9cf9"], light: ["#eef3fa", "#e3ecf7", "#1663c7"] },
+  { id: "forest", en: "Forest", fa: "جنگلی",
+    dark: ["#101713", "#1f2d24", "#4cc38a"], light: ["#f0f5f1", "#e4efe7", "#177245"] },
+  { id: "copper-plum", en: "Copper Plum", fa: "مسی و آلویی",
+    dark: ["#1c1418", "#31232b", "#d97b4f"], light: ["#faf3f0", "#f6e8e2", "#a34d1f"] },
+];
 let logLevel = "all";
 
 const $ = (sel) => document.querySelector(sel);
@@ -69,19 +90,64 @@ function applyLang() {
   $("#lang-en").classList.toggle("active", lang === "en");
   $("#lang-fa").classList.toggle("active", lang === "fa");
   localStorage.setItem("winsetly-lang", lang);
+  renderThemeCards(effectiveMode());
+}
+
+function effectiveMode() {
+  if (theme !== "system") return theme;
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
 function applyTheme() {
-  document.documentElement.dataset.theme = theme;
-  $("#theme-icon").textContent = theme === "dark" ? "☾" : "☀";
+  const mode = effectiveMode();
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.dataset.themeId = themeId;
+  $("#theme-icon").textContent = mode === "dark" ? "☾" : "☀";
   localStorage.setItem("winsetly-theme", theme);
+  localStorage.setItem("winsetly-theme-id", themeId);
+  renderThemeCards(mode);
+  ["dark", "light", "system"].forEach((m) => {
+    const btn = $("#mode-" + m);
+    if (btn) btn.classList.toggle("active", theme === m);
+  });
 }
+
+function renderThemeCards(mode) {
+  const grid = $("#theme-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  THEMES.forEach((t) => {
+    const [bg, panel, accent] = t[mode];
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "theme-card" + (t.id === themeId ? " selected" : "");
+    card.setAttribute("aria-pressed", t.id === themeId ? "true" : "false");
+    card.innerHTML =
+      '<div class="theme-preview" style="background:' + bg + '">' +
+      '<div class="bar" style="background:' + panel + '"></div>' +
+      '<div class="row"><div class="swatch" style="background:' + accent + '"></div>' +
+      '<div class="grow" style="background:' + panel + '"></div></div></div>' +
+      '<div class="theme-name"></div><div class="theme-selected"></div>';
+    card.querySelector(".theme-name").textContent = t[lang] || t.en;
+    card.querySelector(".theme-selected").textContent =
+      t.id === themeId ? STRINGS[lang].theme_selected : "";
+    card.addEventListener("click", () => { themeId = t.id; applyTheme(); });
+    grid.appendChild(card);
+  });
+}
+
+window.matchMedia("(prefers-color-scheme: light)")
+  .addEventListener("change", () => { if (theme === "system") applyTheme(); });
 
 $("#lang-en").addEventListener("click", () => { lang = "en"; applyLang(); refresh(); });
 $("#lang-fa").addEventListener("click", () => { lang = "fa"; applyLang(); refresh(); });
 $("#theme-toggle").addEventListener("click", () => {
-  theme = theme === "dark" ? "light" : "dark";
+  theme = effectiveMode() === "dark" ? "light" : "dark";
   applyTheme();
+});
+["dark", "light", "system"].forEach((m) => {
+  const btn = $("#mode-" + m);
+  if (btn) btn.addEventListener("click", () => { theme = m; applyTheme(); });
 });
 
 $$(".nav-item").forEach((item) => {

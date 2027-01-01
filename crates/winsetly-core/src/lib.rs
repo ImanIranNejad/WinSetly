@@ -11,6 +11,7 @@ pub mod partition;
 pub mod plan;
 pub mod profile;
 pub mod state;
+pub mod theme;
 pub mod unattend;
 
 pub use error::{Error, Result};

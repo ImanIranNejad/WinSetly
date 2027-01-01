@@ -17,6 +17,7 @@ while the remaining tools are either heavy enterprise platforms, cloud
 downloaders that need the internet, or disk cloners. WinSetly is the small,
 fast, self-hosted middle: one server VM, one wizard, no cloud.
 
+
 ## Features
 
 - **Network boot** via iPXE/wimboot (BIOS and UEFI), 1–10 simultaneous

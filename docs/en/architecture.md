@@ -73,3 +73,14 @@ stick or ISO, and reporting to a server is optional.
   license. No bypass or emulation code, ever.
 - USB/external disks are hidden in the wizard so they cannot be wiped by
   mistake.
+
+## Themes
+
+Four themes (Graphite Amber, Midnight Blue, Forest, Copper Plum), each
+with dark and light palettes, live as shared design tokens in
+`winsetly-core::theme`. The installer UI (Appearance button in the
+header) and the server Web UI (Settings → Appearance & themes) read the
+same tokens, apply changes instantly, and persist the choice locally.
+Default: Graphite Amber, dark. The Web UI adds a System mode that
+follows the browser/OS preference; WinPE has no reliable OS preference,
+so the installer offers dark/light only.
